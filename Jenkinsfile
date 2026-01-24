@@ -2,7 +2,6 @@ pipeline {
     agent any
 
     tools {
-        // Ce nom doit être identique à celui donné dans "Tools"
         maven 'Maven3'
     }
 
@@ -13,9 +12,18 @@ pipeline {
                 sh 'mvn clean package -DskipTests'
             }
         }
+
         stage('Verification SonarQube') {
             steps {
-                echo 'Build réussi ! Prochaine étape : SonarQube.'
+                echo 'Analyse du projet avec SonarQube...'
+                withSonarQubeEnv('SonarQube') {
+                    sh '''
+                    mvn sonar:sonar \
+                      -Dsonar.projectKey=springboot-demo \
+                      -Dsonar.projectName="Spring Boot Demo" \
+                      -Dsonar.host.url=http://localhost:9000
+                    '''
+                }
             }
         }
     }
